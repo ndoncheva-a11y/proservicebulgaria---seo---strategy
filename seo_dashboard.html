@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Dashboard – Pro Service Bulgaria</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111111;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --border: #2e2e2e;
+    --border2: #3a3a3a;
+    --text: #ffffff;
+    --muted: #888888;
+    --accent: #f97316;
+    --accent2: #ea580c;
+    --green: #fb923c;
+    --red: #ef4444;
+    --yellow: #fdba74;
+    --orange: #c2410c;
+    --card-h: 180px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TOP HEADER */
+  .top-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .top-bar .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+  }
+  .top-bar .client {
+    font-size: 13px;
+    color: var(--muted);
+    border-left: 1px solid var(--border);
+    padding-left: 16px;
+  }
+  .top-bar .date {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  /* HERO CARDS */
+  .hero-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-card {
+    padding: 40px 48px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+    border-right: 1px solid var(--border);
+  }
+  .hero-card:last-child { border-right: none; }
+  .hero-card:hover { background: var(--surface2); }
+  .hero-card.active {
+    background: var(--surface2);
+  }
+  .hero-card.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .hero-card .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .hero-card.active .card-label { color: var(--accent); }
+
+  .hero-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.1;
+  }
+
+  .hero-card p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 380px;
+  }
+
+  .hero-card .grade-badge {
+    position: absolute;
+    top: 36px;
+    right: 48px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: bold;
+    border: 2px solid;
+  }
+  .grade-c { color: var(--yellow); border-color: var(--yellow); background: rgba(251,191,36,0.08); }
+  .grade-b { color: var(--green); border-color: var(--green); background: rgba(34,211,160,0.08); }
+
+  /* MAIN LAYOUT */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 61px - 200px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 61px;
+    height: calc(100vh - 61px);
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    padding: 0 16px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    position: relative;
+  }
+  .sidebar-item:hover { color: var(--text); background: var(--surface2); }
+  .sidebar-item.active {
+    color: var(--text);
+    background: var(--surface2);
+    border-left-color: var(--accent);
+  }
+  .sidebar-item .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: inherit;
+    opacity: 0.6;
+    min-width: 18px;
+  }
+  .sidebar-item .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* CONTENT AREA */
+  .content {
+    padding: 40px 48px;
+    max-width: 900px;
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .section-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-sub { font-size: 12px; color: var(--muted); }
+  .stat-card.good { border-top: 2px solid var(--green); }
+  .stat-card.bad { border-top: 2px solid var(--red); }
+  .stat-card.warn { border-top: 2px solid var(--yellow); }
+
+  /* BLOCKS */
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+  }
+  .block-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .block-title .tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .tag-critical { background: rgba(255,77,109,0.15); color: var(--red); }
+  .tag-ok { background: rgba(34,211,160,0.12); color: var(--green); }
+  .tag-warn { background: rgba(251,191,36,0.12); color: var(--yellow); }
+  .tag-info { background: rgba(79,124,255,0.12); color: var(--accent); }
+
+  /* ITEMS LIST */
+  .item-list { list-style: none; }
+  .item-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .item-list li:last-child { border-bottom: none; }
+  .item-list li strong { color: var(--text); }
+  .icon { flex-shrink: 0; margin-top: 1px; }
+  .icon-ok { color: var(--green); }
+  .icon-bad { color: var(--red); }
+  .icon-warn { color: var(--yellow); }
+
+  /* VERDICT BOX */
+  .verdict {
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    border-left: 3px solid;
+  }
+  .verdict.critical { background: rgba(255,77,109,0.07); border-color: var(--red); color: var(--text); }
+  .verdict.good { background: rgba(34,211,160,0.07); border-color: var(--green); color: var(--text); }
+  .verdict.warn { background: rgba(251,191,36,0.07); border-color: var(--yellow); color: var(--text); }
+  .verdict strong { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; opacity: 0.7; }
+
+  /* METRIC ROW */
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .metric-row:last-child { border-bottom: none; }
+  .metric-key { color: var(--muted); }
+  .metric-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .metric-val.ok { color: var(--green); }
+  .metric-val.bad { color: var(--red); }
+  .metric-val.warn { color: var(--yellow); }
+
+  /* CHANNEL BAR */
+  .channel-bar { margin: 10px 0; }
+  .channel-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 5px;
+    color: var(--muted);
+  }
+  .channel-bar-label span:last-child { color: var(--text); font-weight: 500; }
+  .bar-track {
+    background: var(--bg);
+    border-radius: 4px;
+    height: 7px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .bar-organic { background: linear-gradient(90deg, var(--accent), #7c3aed); }
+  .bar-direct { background: var(--green); }
+  .bar-social { background: var(--yellow); }
+  .bar-ref { background: var(--orange); }
+
+  /* FILES LIST */
+  .files-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .file-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .file-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--surface2);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .file-name { color: var(--text); font-weight: 500; font-size: 12px; }
+  .file-type { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+  /* LAYERS */
+  .layer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .layer {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .layer-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .layer-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+  .layer-items { list-style: none; }
+  .layer-items li { font-size: 12px; color: var(--muted); padding: 3px 0; }
+  .layer-items li::before { content: '→ '; color: var(--accent); }
+
+  /* SUMMARY OVERVIEW ITEMS */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  /* STRATEGY CARDS */
+  .strategy-phase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .strategy-phase-header {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .phase-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .phase-1 { background: rgba(255,77,109,0.15); color: var(--red); }
+  .phase-2 { background: rgba(251,191,36,0.12); color: var(--yellow); }
+  .phase-3 { background: rgba(79,124,255,0.12); color: var(--accent); }
+  .phase-4 { background: rgba(34,211,160,0.12); color: var(--green); }
+
+  .phase-info { flex: 1; }
+  .phase-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .phase-timeframe { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .phase-body { padding: 20px 24px; }
+
+  .task-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-priority {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .p-high { background: rgba(255,77,109,0.15); color: var(--red); }
+  .p-med { background: rgba(251,191,36,0.12); color: var(--yellow); }
+  .p-low { background: rgba(79,124,255,0.12); color: var(--accent); }
+
+  .task-desc { color: var(--muted); line-height: 1.5; }
+  .task-desc strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+  /* CODE SNIPPET */
+  .code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    color: var(--accent);
+    margin: 8px 0;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+
+  /* SCORE CIRCLE */
+  .score-wrap { display: flex; align-items: center; gap: 20px; margin: 14px 0; }
+  .score-circle {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 3px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .score-circle.bad { color: var(--red); border-color: var(--red); background: rgba(255,77,109,0.08); }
+  .score-circle.warn { color: var(--yellow); border-color: var(--yellow); background: rgba(251,191,36,0.08); }
+  .score-circle.good { color: var(--green); border-color: var(--green); background: rgba(34,211,160,0.08); }
+  .score-details { font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .score-details strong { color: var(--text); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .hero-cards { grid-template-columns: 1fr; }
+    .main-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .content { padding: 24px 20px; }
+    .files-grid { grid-template-columns: 1fr; }
+    .layer-grid { grid-template-columns: 1fr; }
+    .overview-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="logo">linkbox.bg</div>
+  <div class="client">SEO Dashboard → proservicebulgaria.eu</div>
+  <div class="date">Април 2026</div>
+</div>
+
+<!-- HERO CARDS -->
+<div class="hero-cards">
+  <div class="hero-card active" id="tab-audit" onclick="switchTab('audit')">
+    <div class="card-label">01 / Анализ</div>
+    <h2>SEO Audit</h2>
+    <p>Пълен технически и съдържателен одит на proservicebulgaria.eu – трафик, поведение, технически проблеми и on-page реалност.</p>
+    <div class="grade-badge grade-c">C+</div>
+  </div>
+  <div class="hero-card" id="tab-strategy" onclick="switchTab('strategy')">
+    <div class="card-label">02 / План</div>
+    <h2>SEO Strategy</h2>
+    <p>Приоритизиран план за действие, разделен на фази – от критични технически поправки до дългосрочен растеж на органичен трафик.</p>
+    <div class="grade-badge grade-b">→</div>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+  <!-- SIDEBAR AUDIT -->
+  <nav class="sidebar" id="sidebar-audit">
+    <div class="sidebar-section">Секции</div>
+    <div class="sidebar-item active" onclick="showSection('s-overview', this)">
+      <span class="num">01</span>
+      <div class="dot" style="background:var(--accent)"></div>
+      Обобщение
+    </div>
+    <div class="sidebar-item" onclick="showSection('s-sources', this)">
+      <span class="num">02</span>
+      <div class="dot" style="background:var(--muted)"></div>
+      Източници
+    </div>
+    <div class="sidebar-item" onclick="showSection('s-technical', this)">
+      <span class="num">03</span>
+      <div class="dot" style="background:var(--yellow)"></div>
+      Technical Baseline
+    </div>
+    <div class="sidebar-item" onclick="showSection('s-traffic', this)">
+      <span class="num">04</span>
+      <div class="dot" style="background:var(--green)"></div>
+      Traffic & Behavior
+    </div>
+    <div class="sidebar-item" onclick="showSection('s-onpage', this)">
+      <span class="num">05</span>
+      <div class="dot" style="background:var(--red)"></div>
+      Technical + On-page
+    </div>
+    <div class="sidebar-item" onclick="showSection('s-market', this)">
+      <span class="num">06</span>
+      <div class="dot" style="background:var(--accent2)"></div>
+      Market & Keyword
+    </div>
+  </nav>
+
+  <!-- SIDEBAR STRATEGY (hidden) -->
+  <nav class="sidebar" id="sidebar-strategy" style="display:none">
+    <div class="sidebar-section">Фази</div>
+    <div class="sidebar-item active" onclick="showStratSection('st-immediate', this)">
+      <span class="num">P1</span>
+      <div class="dot" style="background:var(--red)"></div>
+      Незабавни действия
+    </div>
+    <div class="sidebar-item" onclick="showStratSection('st-month1', this)">
+      <span class="num">P2</span>
+      <div class="dot" style="background:var(--yellow)"></div>
+      Месец 1–2
+    </div>
+    <div class="sidebar-item" onclick="showStratSection('st-month3', this)">
+      <span class="num">P3</span>
+      <div class="dot" style="background:var(--accent)"></div>
+      Месец 3–4
+    </div>
+    <div class="sidebar-item" onclick="showStratSection('st-longterm', this)">
+      <span class="num">P4</span>
+      <div class="dot" style="background:var(--green)"></div>
+      Дългосрочен план
+    </div>
+  </nav>
+
+  <!-- CONTENT AUDIT -->
+  <div class="content" id="content-audit">
+
+    <!-- 01 OVERVIEW -->
+    <div class="panel active" id="s-overview">
+      <div class="section-title">Обобщение</div>
+      <div class="section-subtitle">Обща картина на SEO здравето на proservicebulgaria.eu към Април 2026</div>
+
+      <div class="stats-grid">
+        <div class="stat-card bad">
+          <div class="stat-label">Общ резултат</div>
+          <div class="stat-value">C+</div>
+          <div class="stat-sub">Sintra Website Report</div>
+        </div>
+        <div class="stat-card warn">
+          <div class="stat-label">Органични сесии</div>
+          <div class="stat-value">143</div>
+          <div class="stat-sub">64% от общо 223 (28 дни)</div>
+        </div>
+        <div class="stat-card bad">
+          <div class="stat-label">Mobile LCP</div>
+          <div class="stat-value">19.1s</div>
+          <div class="stat-sub">Критично (трябва &lt;2.5s)</div>
+        </div>
+        <div class="stat-card bad">
+          <div class="stat-label">Schema Markup</div>
+          <div class="stat-value">0</div>
+          <div class="stat-sub">Не са открити структурирани данни</div>
+        </div>
+        <div class="stat-card bad">
+          <div class="stat-label">Конверсии</div>
+          <div class="stat-value">2</div>
+          <div class="stat-sub">form_submit в периода</div>
+        </div>
+        <div class="stat-card warn">
+          <div class="stat-label">Meta Title</div>
+          <div class="stat-value">6 ch</div>
+          <div class="stat-sub">„Начало" – трябва 50–60 символа</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Сайтът е в "SEO Limbo" <span class="tag tag-critical">Критично</span></div>
+        <div class="overview-grid">
+          <div>
+            <div class="item-list">
+              <li><span class="icon icon-ok">✓</span><span>Ранква (позиции 6–10)</span></li>
+              <li><span class="icon icon-ok">✓</span><span>Има органичен трафик</span></li>
+              <li><span class="icon icon-ok">✓</span><span>Импресии в Google</span></li>
+            </div>
+          </div>
+          <div>
+            <div class="item-list">
+              <li><span class="icon icon-bad">✗</span><span>Не клика (CTR проблем)</span></li>
+              <li><span class="icon icon-bad">✗</span><span>Не конвертира (CRO проблем)</span></li>
+              <li><span class="icon icon-bad">✗</span><span>Губи 80–90% от потенциала</span></li>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">3 Слоя проблеми</div>
+        <div class="layer-grid">
+          <div class="layer">
+            <div class="layer-num">LAYER 1</div>
+            <div class="layer-title" style="color:var(--red)">Technical SEO</div>
+            <ul class="layer-items">
+              <li>Mobile speed (LCP 19s)</li>
+              <li>Липса на Schema markup</li>
+              <li>Неоптимизирани изображения</li>
+            </ul>
+          </div>
+          <div class="layer">
+            <div class="layer-num">LAYER 2</div>
+            <div class="layer-title" style="color:var(--yellow)">On-page SEO</div>
+            <ul class="layer-items">
+              <li>Meta Title само 6 символа</li>
+              <li>Meta Description твърде дълга</li>
+              <li>Thin content (397 думи)</li>
+            </ul>
+          </div>
+          <div class="layer">
+            <div class="layer-num">LAYER 3</div>
+            <div class="layer-title" style="color:var(--accent)">Business / CRO</div>
+            <ul class="layer-items">
+              <li>Без funnel структура</li>
+              <li>Без trust signals</li>
+              <li>Без ясни CTA</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 SOURCES -->
+    <div class="panel" id="s-sources">
+      <div class="section-title">Източници</div>
+      <div class="section-subtitle">Документи и данни, използвани в одита</div>
+
+      <div class="files-grid">
+        <div class="file-card">
+          <div class="file-icon">📊</div>
+          <div>
+            <div class="file-name">Traffic_acquisition_GA4.pdf</div>
+            <div class="file-type">Google Analytics 4 — Traffic Report</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">👥</div>
+          <div>
+            <div class="file-name">User_acquisition_GA4.pdf</div>
+            <div class="file-type">Google Analytics 4 — User Report</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">💻</div>
+          <div>
+            <div class="file-name">Tech_overview_-_GA4.pdf</div>
+            <div class="file-type">Google Analytics 4 — Tech Overview</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">🔍</div>
+          <div>
+            <div class="file-name">Schema_MarkUp_-_rich_results_test.pdf</div>
+            <div class="file-type">Google Rich Results Test</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">🏷️</div>
+          <div>
+            <div class="file-name">SchemaMarkUp_-_schema_org.pdf</div>
+            <div class="file-type">Schema.org Validator</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">📋</div>
+          <div>
+            <div class="file-name">Sintra_report.pdf</div>
+            <div class="file-type">Sintra Website Audit Report (C+)</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">🗺️</div>
+          <div>
+            <div class="file-name">sitemap.xml</div>
+            <div class="file-type">XML Sitemap структура</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">🔑</div>
+          <div>
+            <div class="file-name">Keywords_-_1.pdf</div>
+            <div class="file-type">Google Keyword Planner — Озеленяване/Ландшафт</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">🔑</div>
+          <div>
+            <div class="file-name">Keywords_-_2.pdf</div>
+            <div class="file-type">Google Keyword Planner — Разширен списък</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">🖥️</div>
+          <div>
+            <div class="file-name">Page_speed_-_desctop.pdf</div>
+            <div class="file-type">Google PageSpeed Insights — Desktop (Score: 79)</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">📱</div>
+          <div>
+            <div class="file-name">Page_speed_-_mobile.pdf</div>
+            <div class="file-type">Google PageSpeed Insights — Mobile (Score: 59)</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">📄</div>
+          <div>
+            <div class="file-name">Pages_and_screens_GA4.pdf</div>
+            <div class="file-type">Google Analytics 4 — Pages &amp; Screens Report</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">📈</div>
+          <div>
+            <div class="file-name">Performance_-_GSC.pdf</div>
+            <div class="file-type">Google Search Console — Performance Report</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">📋</div>
+          <div>
+            <div class="file-name">BeamUsUp_report.pdf</div>
+            <div class="file-type">BeamUsUp — Technical SEO Crawl Report</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">⚡</div>
+          <div>
+            <div class="file-name">Events_Event_name_GA4.pdf</div>
+            <div class="file-type">Google Analytics 4 — Events Report</div>
+          </div>
+        </div>
+        <div class="file-card">
+          <div class="file-icon">🤖</div>
+          <div>
+            <div class="file-name">robots.txt</div>
+            <div class="file-type">Robots.txt файл на сайта</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block" style="margin-top:20px">
+        <div class="block-title">Методология</div>
+        <ul class="item-list">
+          <li><span class="icon icon-ok">→</span><span>GA4 данни за период 5 Март – 1 Април 2026 (28 дни)</span></li>
+          <li><span class="icon icon-ok">→</span><span>Технически одит чрез Sintra, Schema.org и Google Rich Results Test</span></li>
+          <li><span class="icon icon-ok">→</span><span>Sitemap анализ на структурата и URL покритието</span></li>
+          <li><span class="icon icon-ok">→</span><span>Кръстосани данни от 2 независими Schema validators</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 03 TECHNICAL BASELINE -->
+    <div class="panel" id="s-technical">
+      <div class="section-title">Technical Baseline</div>
+      <div class="section-subtitle">Техническа инфраструктура и crawler-достъпност</div>
+
+      <!-- 3.1 Sitemap -->
+      <div class="block">
+        <div class="block-title">3.1 Sitemap структура <span class="tag tag-warn">Внимание</span></div>
+        <div class="code">sitemap index файл<br>├── /sitemap-static.xml<br>├── /projects/rss.xml<br>└── /blog/rss.xml</div>
+        <ul class="item-list">
+          <li><span class="icon icon-ok">✓</span><span>Добра структура – разделяне на content типове</span></li>
+          <li><span class="icon icon-warn">⚠</span><span>RSS sitemap-и → <strong>не са оптимални за SEO</strong></span></li>
+          <li><span class="icon icon-warn">⚠</span><span>По-добре: XML URL sitemap-и вместо RSS формат</span></li>
+        </ul>
+        <div class="verdict warn"><strong>Извод</strong>Наличен sitemap — добра основа, но RSS форматът е suboptimal за Google Search Console. Препоръчително е генериране на стандартни XML sitemap-и.</div>
+      </div>
+
+      <!-- 3.2 Robots -->
+      <div class="block">
+        <div class="block-title">3.2 Robots.txt <span class="tag tag-ok">OK</span></div>
+        <div class="code">User-agent: *<br>Allow: /<br>Disallow: /admin/<br>Sitemap: https://proservicebulgaria.eu/sitemap.xml</div>
+        <ul class="item-list">
+          <li><span class="icon icon-ok">✓</span><span>Чист и правилен robots.txt</span></li>
+          <li><span class="icon icon-warn">⚠</span><span>Липсва Crawl-delay (не е задължително, но полезно)</span></li>
+          <li><span class="icon icon-warn">⚠</span><span>Липсват Disallow правила за URL параметри (ако има такива)</span></li>
+        </ul>
+      </div>
+
+      <!-- 3.3 Schema -->
+      <div class="block">
+        <div class="block-title">3.3 Schema Markup <span class="tag tag-critical">Критичен проблем</span></div>
+        <div class="metric-row"><span class="metric-key">Schema.org Validator</span><span class="metric-val bad">No items detected</span></div>
+        <div class="metric-row"><span class="metric-key">Google Rich Results Test</span><span class="metric-val bad">No rich results detected</span></div>
+        <div class="verdict critical"><strong>Критично</strong>Няма никакви структурирани данни. Google не разбира: какъв бизнес е сайтът, услугите, локацията, или ревютата. Сайтът губи Local SEO и AI резултати.</div>
+      </div>
+
+      <!-- 3.4 Mobile Speed -->
+      <div class="block">
+        <div class="block-title">3.4 PageSpeed – Mobile <span class="tag tag-critical">Най-голям SEO проблем</span></div>
+        <div class="score-wrap">
+          <div class="score-circle bad">61</div>
+          <div class="score-details">
+            <strong>Performance Score: 61 ❌</strong><br>
+            FCP: 6.4s · LCP: <span style="color:var(--red)">19.1s (!)</span> · CLS: 0.001
+          </div>
+        </div>
+        <ul class="item-list">
+          <li><span class="icon icon-bad">✗</span><span>Render-blocking ресурси (CSS/JS)</span></li>
+          <li><span class="icon icon-bad">✗</span><span>Огромни изображения (MB размери, 0% компресия)</span></li>
+          <li><span class="icon icon-bad">✗</span><span>Няма LCP image оптимизация</span></li>
+          <li><span class="icon icon-bad">✗</span><span>Голям page payload (~3.84MB)</span></li>
+        </ul>
+        <div class="verdict critical"><strong>Извод</strong>LCP от 19.1 секунди е КАТАСТРОФАЛЕН. Google ще понижава ранкирането директно. Това е причина #1 за нисък engagement и липса на конверсии от mobile.</div>
+      </div>
+
+      <!-- 3.5 Desktop Speed -->
+      <div class="block">
+        <div class="block-title">3.5 PageSpeed – Desktop <span class="tag tag-warn">Приемливо</span></div>
+        <div class="score-wrap">
+          <div class="score-circle warn">79</div>
+          <div class="score-details">
+            <strong>Performance Score: 79 ⚠️</strong><br>
+            FCP: 1s · LCP: 3.3s · TBT: 0s · CLS: 0.037
+          </div>
+        </div>
+        <ul class="item-list">
+          <li><span class="icon icon-warn">⚠</span><span>Същите проблеми като mobile, но по-малко критични</span></li>
+          <li><span class="icon icon-warn">⚠</span><span>Изображения без оптимизация</span></li>
+          <li><span class="icon icon-warn">⚠</span><span>Render-blocking CSS</span></li>
+        </ul>
+      </div>
+
+      <!-- 3.6 General Status -->
+      <div class="block">
+        <div class="block-title">3.6 Общ технически статус</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">✓ Силни страни</div>
+            <ul class="item-list">
+              <li><span class="icon icon-ok">✓</span><span>Sitemap наличен</span></li>
+              <li><span class="icon icon-ok">✓</span><span>Robots.txt ок</span></li>
+              <li><span class="icon icon-ok">✓</span><span>Lighthouse SEO score: 100</span></li>
+              <li><span class="icon icon-ok">✓</span><span>Accessibility: 90+</span></li>
+              <li><span class="icon icon-ok">✓</span><span>SSL & HTTPS redirect</span></li>
+            </ul>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--red);font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">✗ Критични слабости</div>
+            <ul class="item-list">
+              <li><span class="icon icon-bad">✗</span><span>Няма Schema markup</span></li>
+              <li><span class="icon icon-bad">✗</span><span>Mobile LCP: 19s</span></li>
+              <li><span class="icon icon-bad">✗</span><span>Неоптимизирани изображения</span></li>
+              <li><span class="icon icon-bad">✗</span><span>CSS/JS блокиращи ресурси</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 TRAFFIC -->
+    <div class="panel" id="s-traffic">
+      <div class="section-title">Traffic & Behavior Baseline</div>
+      <div class="section-subtitle">GA4 данни: 5 Март – 1 Април 2026</div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Общо сесии</div>
+          <div class="stat-value">223</div>
+          <div class="stat-sub">28 дни</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Общо потребители</div>
+          <div class="stat-value">160</div>
+          <div class="stat-sub">149 нови (93%)</div>
+        </div>
+        <div class="stat-card bad">
+          <div class="stat-label">Конверсии</div>
+          <div class="stat-value">2</div>
+          <div class="stat-sub">form_submit events</div>
+        </div>
+      </div>
+
+      <!-- 4.1 Traffic Acquisition -->
+      <div class="block">
+        <div class="block-title">4.1 Traffic Acquisition</div>
+        <div class="channel-bar">
+          <div class="channel-bar-label"><span>Organic Search</span><span>143 сесии · 64%</span></div>
+          <div class="bar-track"><div class="bar-fill bar-organic" style="width:64%"></div></div>
+        </div>
+        <div class="channel-bar">
+          <div class="channel-bar-label"><span>Direct</span><span>62 сесии · 27.8%</span></div>
+          <div class="bar-track"><div class="bar-fill bar-direct" style="width:27.8%"></div></div>
+        </div>
+        <div class="channel-bar">
+          <div class="channel-bar-label"><span>Unassigned</span><span>18 сесии · 8%</span></div>
+          <div class="bar-track"><div class="bar-fill bar-ref" style="width:8%"></div></div>
+        </div>
+        <div class="channel-bar">
+          <div class="channel-bar-label"><span>Organic Social + Referral</span><span>4 сесии · ~2%</span></div>
+          <div class="bar-track"><div class="bar-fill bar-social" style="width:2%"></div></div>
+        </div>
+        <div class="verdict warn"><strong>Извод</strong>SEO е основният канал. Опасна зависимост само от Google. Engagement rate: 50.67% · Avg time: 43 сек — среден резултат, може по-добре.</div>
+      </div>
+
+      <!-- 4.2 Users -->
+      <div class="block">
+        <div class="block-title">4.2 User Acquisition <span class="tag tag-critical">Retention проблем</span></div>
+        <div class="metric-row"><span class="metric-key">Нови потребители</span><span class="metric-val bad">149 (93%)</span></div>
+        <div class="metric-row"><span class="metric-key">Връщащи се</span><span class="metric-val bad">21 (7%)</span></div>
+        <div class="metric-row"><span class="metric-key">Avg engagement / user</span><span class="metric-val warn">1m 01s</span></div>
+        <div class="verdict critical"><strong>Извод</strong>Почти няма retention. Хората идват → НЕ се връщат. Симптом на слаб UX, липса на ценност или trust.</div>
+      </div>
+
+      <!-- 4.3 Tech -->
+      <div class="block">
+        <div class="block-title">4.3 Tech Overview</div>
+        <div class="metric-row"><span class="metric-key">Desktop</span><span class="metric-val">58.2%</span></div>
+        <div class="metric-row"><span class="metric-key">Mobile</span><span class="metric-val warn">41.1% ⚠</span></div>
+        <div class="metric-row"><span class="metric-key">Tablet</span><span class="metric-val">0.6%</span></div>
+        <div class="metric-row"><span class="metric-key">Top OS</span><span class="metric-val">Windows 63 / Android 43 / iOS 23</span></div>
+        <div class="verdict critical"><strong>Извод</strong>41% mobile трафик при катастрофален mobile speed (LCP 19s). Всеки втори посетител получава ужасно изживяване.</div>
+      </div>
+
+      <!-- 4.4 GSC -->
+      <div class="block">
+        <div class="block-title">4.5 Google Search Console <span class="tag tag-critical">CTR Leak</span></div>
+        <img src="data:image/jpeg;base64," alt="GSC Performance Chart" style="width:100%;border-radius:8px;margin:12px 0 16px;border:1px solid var(--border);">
+        <div class="metric-row"><span class="metric-key">Avg position</span><span class="metric-val warn">~8–9</span></div>
+        <div class="metric-row"><span class="metric-key">CTR</span><span class="metric-val warn">2–4%</span></div>
+        <div style="margin-top:16px;font-size:12px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;font-weight:600">🟢 Работещи ключови думи</div>
+        <div class="metric-row"><span class="metric-key">„озеленяване варна"</span><span class="metric-val ok">11 клика · 13.58% CTR</span></div>
+        <div class="metric-row"><span class="metric-key">„поливни системи варна"</span><span class="metric-val ok">5 клика</span></div>
+        <div class="metric-row"><span class="metric-key">„ландшафтен архитект варна"</span><span class="metric-val ok">висок CTR</span></div>
+        <div style="margin-top:16px;font-size:12px;color:var(--red);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;font-weight:600">🔴 Масов CTR проблем</div>
+        <div class="metric-row"><span class="metric-key">„landscaper"</span><span class="metric-val bad">1003 импресии / 0 клика</span></div>
+        <div class="metric-row"><span class="metric-key">„тревен чим"</span><span class="metric-val bad">136 импресии / 0 клика</span></div>
+        <div class="metric-row"><span class="metric-key">„ландшафтен дизайнер"</span><span class="metric-val bad">18 импресии / 0 клика</span></div>
+        <div class="verdict critical"><strong>CTR проблем = голям SEO leak</strong>Имаме импресии за стотици търсения, но почти никой не кликва. Причини: слаб Title Tag, липса на rich snippets, лоша позиция.</div>
+      </div>
+
+      <!-- 4.6 Critical -->
+      <div class="block">
+        <div class="block-title">4.6 Критични SEO проблеми (обобщение)</div>
+        <div class="task-row">
+          <span class="task-priority p-high">CRITICAL</span>
+          <div class="task-desc"><strong>Traffic ≠ Business</strong>223 сесии → само 2 form_submit конверсии</div>
+        </div>
+        <div class="task-row">
+          <span class="task-priority p-high">CRITICAL</span>
+          <div class="task-desc"><strong>CTR е нисък</strong>Позиция 6–10 + слаб Title = огромен пропуснат трафик</div>
+        </div>
+        <div class="task-row">
+          <span class="task-priority p-high">CRITICAL</span>
+          <div class="task-desc"><strong>Homepage проблем</strong>22 сек engagement → потребителят напуска веднага</div>
+        </div>
+        <div class="task-row">
+          <span class="task-priority p-med">HIGH</span>
+          <div class="task-desc"><strong>Mobile UX = bottleneck</strong>41% трафик на mobile, но бавен сайт и слаб UX</div>
+        </div>
+        <div class="task-row">
+          <span class="task-priority p-med">HIGH</span>
+          <div class="task-desc"><strong>Няма funnel</strong>Без lead magnets, trust signals или ясни CTA</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 ON-PAGE -->
+    <div class="panel" id="s-onpage">
+      <div class="section-title">Technical + On-page Reality</div>
+      <div class="section-subtitle">Детайлен анализ на конкретни on-page проблеми</div>
+
+      <!-- Home page -->
+      <div class="block">
+        <div class="block-title">1. Home Page <span class="tag tag-critical">Катастрофа</span></div>
+
+        <div style="margin-bottom:16px">
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px">1.1 Meta Title</div>
+          <div class="code">„Начало" — 6 символа (трябва: 50–60)</div>
+          <ul class="item-list">
+            <li><span class="icon icon-bad">✗</span><span>Google няма идея за какво е страницата</span></li>
+            <li><span class="icon icon-bad">✗</span><span>Директно обяснява нисък CTR от GSC</span></li>
+            <li><span class="icon icon-bad">✗</span><span>Директно обяснява липса на кликове при импресии</span></li>
+          </ul>
+        </div>
+
+        <div style="margin-bottom:16px">
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px">1.2 Meta Description</div>
+          <div class="metric-row"><span class="metric-key">Текуща дължина</span><span class="metric-val bad">194 символа (трябва: 120–160)</span></div>
+          <ul class="item-list">
+            <li><span class="icon icon-bad">✗</span><span>Отрязва се в SERP резултатите</span></li>
+            <li><span class="icon icon-bad">✗</span><span>Води до слаб CTR</span></li>
+          </ul>
+        </div>
+
+        <div style="margin-bottom:16px">
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px">1.3 Keyword стратегия</div>
+          <div class="metric-row"><span class="metric-key">Ключови думи в Title</span><span class="metric-val bad">❌ Липсват</span></div>
+          <div class="metric-row"><span class="metric-key">Ключови думи в Meta</span><span class="metric-val bad">❌ Липсват</span></div>
+          <div class="metric-row"><span class="metric-key">Ключови думи в H tags</span><span class="metric-val warn">Частично</span></div>
+        </div>
+
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px">1.4 Thin Content</div>
+          <div class="metric-row"><span class="metric-key">Брой думи</span><span class="metric-val bad">397 (минимум: 800–1200)</span></div>
+        </div>
+      </div>
+
+      <!-- Backlinks -->
+      <div class="block">
+        <div class="block-title">2. Backlinks <span class="tag tag-critical">Слаб и токсичен профил</span></div>
+        <div class="metric-row"><span class="metric-key">Domain Strength</span><span class="metric-val bad">2 / 100</span></div>
+        <div class="metric-row"><span class="metric-key">Page Strength</span><span class="metric-val bad">1 / 100</span></div>
+        <div class="metric-row"><span class="metric-key">Total Backlinks</span><span class="metric-val">81</span></div>
+        <div class="metric-row"><span class="metric-key">Dofollow</span><span class="metric-val">43</span></div>
+        <div class="metric-row"><span class="metric-key">Nofollow</span><span class="metric-val">38</span></div>
+        <div class="verdict critical"><strong>Проблем</strong>Линкове предимно от spam domains: URL shorteners, random tools, non-relevant TLDs. Това НЕ помага → може дори да вреди на ранкирането.</div>
+      </div>
+
+      <!-- Schema -->
+      <div class="block">
+        <div class="block-title">3. Schema Markup <span class="tag tag-critical">Много важно за локален бизнес</span></div>
+        <ul class="item-list">
+          <li><span class="icon icon-bad">✗</span><span>Няма schema.org markup</span></li>
+          <li><span class="icon icon-bad">✗</span><span>Няма Local Business schema</span></li>
+          <li><span class="icon icon-bad">✗</span><span>Няма Organization schema</span></li>
+        </ul>
+        <div class="verdict critical"><strong>Последствия</strong>Сайтът губи Local SEO резултати и AI-генерирани резултати (Google SGE, AI Overviews). Конкурентите с Schema имат предимство в SERP.</div>
+      </div>
+
+      <!-- Mobile speed -->
+      <div class="block">
+        <div class="block-title">4. Mobile Speed Problem</div>
+        <div class="score-wrap">
+          <div class="score-circle bad">61</div>
+          <div class="score-details">
+            <strong>LCP: 18.3s — Критично</strong><br>
+            Директно обяснява нисък engagement и ниски конверсии
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversion blockers -->
+      <div class="block">
+        <div class="block-title">5. Conversion Blockers</div>
+        <ul class="item-list">
+          <li><span class="icon icon-bad">✗</span><span>Email е публичен в clear text → spam риск</span></li>
+          <li><span class="icon icon-bad">✗</span><span>Няма funnel структура за водене на потребителя</span></li>
+          <li><span class="icon icon-bad">✗</span><span>Няма trust signals (ревюта, сертификати, брой проекти)</span></li>
+          <li><span class="icon icon-bad">✗</span><span>Няма ясни CTA на ключови места</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 06 MARKET -->
+    <div class="panel" id="s-market">
+      <div class="section-title">Market & Keyword Intelligence</div>
+      <div class="section-subtitle">Пазарен контекст и ключови думи с потенциал</div>
+
+      <div class="block">
+        <div class="block-title">Работещи ключови думи (Quick wins)</div>
+        <div class="metric-row"><span class="metric-key">„озеленяване варна"</span><span class="metric-val ok">11 клика, 13.58% CTR</span></div>
+        <div class="metric-row"><span class="metric-key">„поливни системи варна"</span><span class="metric-val ok">5 клика, висок CTR</span></div>
+        <div class="metric-row"><span class="metric-key">„ландшафтен архитект варна"</span><span class="metric-val ok">висок CTR</span></div>
+        <div class="metric-row"><span class="metric-key">„ландшафтна архитектура варна"</span><span class="metric-val ok">растящ интерес</span></div>
+        <div class="verdict good"><strong>Извод</strong>Локалният пазар (Варна) е работещ. Трябва да се разшири присъствието с повече local-intent keywords и Local Business Schema.</div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Неизползван потенциал <span class="tag tag-critical">CTR Leak</span></div>
+        <div class="metric-row"><span class="metric-key">„landscaper"</span><span class="metric-val bad">1003 импресии / 0 клика</span></div>
+        <div class="metric-row"><span class="metric-key">„тревен чим"</span><span class="metric-val bad">136 импресии / 0 клика</span></div>
+        <div class="metric-row"><span class="metric-key">„ландшафтен дизайнер"</span><span class="metric-val bad">18 импресии / 0 клика</span></div>
+        <div class="verdict critical"><strong>Проблем</strong>Хиляди импресии без нито един клик. Причина: нерелевантен Title Tag и липса на rich snippets. Оправянето на meta tags ще отключи значителен трафик.</div>
+      </div>
+
+      <div class="block">
+        <div class="block-title">Ключови думи за развитие (Opportunity map)</div>
+        <ul class="item-list">
+          <li><span class="icon icon-ok">→</span><span><strong>Локални услуги:</strong> „градинар варна", „затревяване варна", „каменна зидария варна"</span></li>
+          <li><span class="icon icon-ok">→</span><span><strong>Информационни:</strong> „как да си направя градина", „видове тревни чими"</span></li>
+          <li><span class="icon icon-ok">→</span><span><strong>Сезонни:</strong> „пролетна поддръжка на градина", „зимна поддръжка на градина"</span></li>
+          <li><span class="icon icon-ok">→</span><span><strong>Long-tail услуги:</strong> „поливни системи за градина цена", „ландшафтен дизайн малка градина"</span></li>
+        </ul>
+      </div>
+
+      <div class="block">
+        <div class="block-title">GEO & Device анализ</div>
+        <div class="metric-row"><span class="metric-key">България (основен пазар)</span><span class="metric-val ok">89 клика</span></div>
+        <div class="metric-row"><span class="metric-key">Останали държави</span><span class="metric-val warn">шум (не е целеви пазар)</span></div>
+        <div class="metric-row"><span class="metric-key">Mobile clicks (GSC)</span><span class="metric-val warn">55 клика ⚠</span></div>
+        <div class="metric-row"><span class="metric-key">Desktop clicks (GSC)</span><span class="metric-val">44 клика</span></div>
+        <div class="verdict warn"><strong>Извод</strong>Mobile води по кликове в GSC → още един сигнал колко критичен е speed проблемът. Трябва mobile-first оптимизация.</div>
+      </div>
+    </div>
+
+  </div><!-- end content-audit -->
+
+  <!-- CONTENT STRATEGY -->
+  <div class="content" id="content-strategy" style="display:none">
+
+    <div class="panel active" id="st-immediate">
+      <div class="section-title">Фаза 1: Незабавни действия</div>
+      <div class="section-subtitle">Критични поправки, които трябва да се направят СЕГА</div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-1">P1</div>
+          <div class="phase-info">
+            <div class="phase-title">Meta Tags – Home Page</div>
+            <div class="phase-timeframe">Приоритет: КРИТИЧЕН · Effort: Нисък · Impact: Висок</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Смени Meta Title на homepage</strong>
+              От „Начало" (6 символа) към нещо като: „Ландшафтна Архитектура и Озеленяване Варна | Про Сървис България" (50–60 символа). Ще повиши CTR директно.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Скъси Meta Description</strong>
+              От 194 на 120–160 символа. Включи ключови думи и ясен CTA: „Запитай се сега".
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-1">P1</div>
+          <div class="phase-info">
+            <div class="phase-title">Schema Markup – Local Business</div>
+            <div class="phase-timeframe">Приоритет: КРИТИЧЕН · Effort: Среден · Impact: Много висок</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Добави LocalBusiness Schema</strong>
+              Включи: name, address, telephone, openingHours, geo, priceRange, serviceArea. Използвай schema.org генератор или WordPress плъгин.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Добави Organization Schema</strong>
+              За да разпознава Google бизнеса в AI Overviews и knowledge panels.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Добави Service Schema за основни услуги</strong>
+              Ландшафтен дизайн, Озеленяване, Поливни системи, Поддръжка.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-1">P1</div>
+          <div class="phase-info">
+            <div class="phase-title">Mobile Speed – Image Optimization</div>
+            <div class="phase-timeframe">Приоритет: КРИТИЧЕН · Effort: Среден · Impact: Много висок</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Компресирай всички изображения</strong>
+              Конвертирай в WebP формат. Намали от 2.54MB изображения с 70–90% без видима загуба на качество.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>LCP Hero Image оптимизация</strong>
+              Добави loading="eager" и fetchpriority="high" на главното изображение. Намали размера му максимално.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Lazy loading за останалите изображения</strong>
+              loading="lazy" на всички non-critical images.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="panel" id="st-month1">
+      <div class="section-title">Фаза 2: Месец 1–2</div>
+      <div class="section-subtitle">On-page SEO, съдържание и технически подобрения</div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-2">P2</div>
+          <div class="phase-info">
+            <div class="phase-title">Homepage Content Expansion</div>
+            <div class="phase-timeframe">Месец 1 · Effort: Среден · Impact: Висок</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Разшири съдържанието от 397 до 1000+ думи</strong>
+              Добави секции: За нас, Процес на работа, Защо ние, Зона на покритие (Варна и региона), FAQ секция.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Оптимизирай H1 и H2 тагове с ключови думи</strong>
+              H1: включи „ландшафтна архитектура варна" или подобно. H2: ключови услуги с local intent.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Добави trust signals на homepage</strong>
+              Брой завършени проекти, години опит, клиентски ревюта (testimonials), снимки „преди/след".
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-2">P2</div>
+          <div class="phase-info">
+            <div class="phase-title">Services Pages Optimization</div>
+            <div class="phase-timeframe">Месец 1–2 · Effort: Висок · Impact: Много висок</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Добави FAQ schema на service страниците</strong>
+              Частите с въпроси/отговори да имат FAQPage Schema → rich snippets в Google.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-2">P2</div>
+          <div class="phase-info">
+            <div class="phase-title">Technical Fixes</div>
+            <div class="phase-timeframe">Месец 1 · Effort: Висок · Impact: Висок</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Render-blocking CSS/JS премахване</strong>
+              Defer non-critical JS. Critical CSS inline. Ще подобри FCP и LCP значително.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Смени RSS sitemap-ите с XML URL sitemap-и</strong>
+              Генерирай стандартни sitemap-и за статични, проекти и блог URL-и.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Замени plain text email с контактна форма</strong>
+              Премахни <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7c0c0e13510f190e0a151f193c111d1510521e1b">[email&#160;protected]</a> от HTML. Добави spam-protected форма.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-low">LOW</span>
+            <div class="task-desc">
+              <strong>Добави DMARC DNS запис</strong>
+              Защита от email spoofing и подобрена email deliverability.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="st-month3">
+      <div class="section-title">Фаза 3: Месец 3–4</div>
+      <div class="section-subtitle">Съдържателна стратегия, link building и social присъствие</div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-3">P3</div>
+          <div class="phase-info">
+            <div class="phase-title">Content Marketing Strategy</div>
+            <div class="phase-timeframe">Месец 3–4 · Effort: Висок · Impact: Дългосрочен</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Стартирай Blog с образователно съдържание</strong>
+              Статии: „Как да изберем поливна система", „Видове тревни настилки", „Сезонна поддръжка на градина". 2–4 статии/месец.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Portfolio/Projects страница с Schema</strong>
+              Всеки проект: снимки преди/след, описание, локация, вид услуга. ImageObject Schema за снимките.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>llms.txt файл</strong>
+              Добави llms.txt за по-добра AI crawler разчитаемост на сайта.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-3">P3</div>
+          <div class="phase-info">
+            <div class="phase-title">Link Building Strategy</div>
+            <div class="phase-timeframe">Месец 3+ · Effort: Много висок · Impact: Висок</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Вписване в местни бизнес директории</strong>
+              GOLDENPAGES.BG, FIRMITE.BG, YP.BG, Yelp, Apple Maps. Качествени, релевантни backlinks.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Партньорства с локален строителен бизнес</strong>
+              Архитекти, строителни компании, интериорни дизайнери → взаимни линкове.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Guest posts в BG градинарски/строителни медии</strong>
+              Статии в авторитетни сайтове с линк към proservicebulgaria.eu.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-3">P3</div>
+          <div class="phase-info">
+            <div class="phase-title">Social Media Presence</div>
+            <div class="phase-timeframe">Месец 3–4 · Effort: Среден · Impact: Среден</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Instagram профил с портфолио снимки</strong>
+              Визуалният бизнес → Instagram е ключов канал. Свърза с Facebook страницата.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-low">LOW</span>
+            <div class="task-desc">
+              <strong>YouTube канал с time-lapse проекти</strong>
+              „Преди и след" видеа. Силен trust builder и допълнителен traffic channel.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-low">LOW</span>
+            <div class="task-desc">
+              <strong>Facebook Pixel инсталация</strong>
+              За бъдещи remarketing кампании.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="st-longterm">
+      <div class="section-title">Фаза 4: Дългосрочен план</div>
+      <div class="section-subtitle">Устойчив ръст, conversion optimization и мониторинг</div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-4">P4</div>
+          <div class="phase-info">
+            <div class="phase-title">Conversion Rate Optimization (CRO)</div>
+            <div class="phase-timeframe">Месец 4+ · Ongoing</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-high">HIGH</span>
+            <div class="task-desc">
+              <strong>Изгради funnel структура</strong>
+              Awareness (блог) → Interest (услуги) → Decision (портфолио + ревюта) → Action (контакт форма с ясен CTA).
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>A/B тест на Contact форма</strong>
+              Тествай различни CTA текстове, позиции и форми. Цел: от 2 до 20+ monthly leads.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Chat widget или callback бутон</strong>
+              Намалява friction при потенциален клиент. Особено важно за mobile потребители.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="strategy-phase">
+        <div class="strategy-phase-header">
+          <div class="phase-num phase-4">P4</div>
+          <div class="phase-info">
+            <div class="phase-title">SEO Monitoring & KPIs</div>
+            <div class="phase-timeframe">Месечно · Ongoing</div>
+          </div>
+        </div>
+        <div class="phase-body">
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Месечен SEO отчет</strong>
+              Проследявай: органичен трафик, средна позиция, CTR, конверсии, Core Web Vitals.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-med">MED</span>
+            <div class="task-desc">
+              <strong>Keyword rank tracking</strong>
+              Настрой rank tracker за топ 20 целеви ключови думи. Цел: от позиция 8–9 към 1–5.
+            </div>
+          </div>
+          <div class="task-row">
+            <span class="task-priority p-low">LOW</span>
+            <div class="task-desc">
+              <strong>Competitor analysis (тримесечно)</strong>
+              Следи конкуренти в Варна за нови ключови думи и backlink opportunities.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block" style="background:linear-gradient(135deg, rgba(79,124,255,0.08), rgba(124,58,237,0.08)); border-color: var(--accent)">
+        <div class="block-title" style="color:var(--accent)">🎯 Очаквани резултати при изпълнение</div>
+        <div class="metric-row"><span class="metric-key">CTR подобрение (след meta tags fix)</span><span class="metric-val ok">+50–100% в 30 дни</span></div>
+        <div class="metric-row"><span class="metric-key">Organic трафик (след 3 месеца)</span><span class="metric-val ok">+100–200%</span></div>
+        <div class="metric-row"><span class="metric-key">Mobile engagement (след speed fix)</span><span class="metric-val ok">+40–60%</span></div>
+        <div class="metric-row"><span class="metric-key">Monthly leads (след 6 месеца)</span><span class="metric-val ok">от 2 към 20+</span></div>
+        <div class="metric-row"><span class="metric-key">Average position (след 6 месеца)</span><span class="metric-val ok">от 8–9 към 4–6</span></div>
+      </div>
+    </div>
+
+  </div><!-- end content-strategy -->
+
+</div><!-- end main-layout -->
+<script>
+function switchTab(tab) {
+  document.getElementById('tab-audit').classList.toggle('active', tab === 'audit');
+  document.getElementById('tab-strategy').classList.toggle('active', tab === 'strategy');
+  document.getElementById('sidebar-audit').style.display = tab === 'audit' ? 'block' : 'none';
+  document.getElementById('sidebar-strategy').style.display = tab === 'strategy' ? 'block' : 'none';
+  document.getElementById('content-audit').style.display = tab === 'audit' ? 'block' : 'none';
+  document.getElementById('content-strategy').style.display = tab === 'strategy' ? 'block' : 'none';
+}
+function showSection(id, el) {
+  document.querySelectorAll('#content-audit .panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#sidebar-audit .sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+function showStratSection(id, el) {
+  document.querySelectorAll('#content-strategy .panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#sidebar-strategy .sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
